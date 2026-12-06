@@ -1,543 +1,348 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Topaz-Style Web Enhancer & Upscaler</title>
-  <style>
-    :root {
-      --bg: #090d16;
-      --panel: #131b2e;
-      --panel-2: #1a2540;
-      --accent: #38bdf8;
-      --accent-2: #22d3ee;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #263554;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      padding: 18px 12px;
-    }
-    .app {
-      width: 100%;
-      max-width: 780px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-    }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-    .title { margin: 0; font-size: 1.35rem; color: var(--accent); font-weight: 800; }
-    .badge {
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent-2);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .upload-box {
-      background: var(--panel-2);
-      border: 1px dashed #3b527e;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .upload-box label {
-      display: block;
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    input[type="file"], select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0c1220;
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .slider-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .slider-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.86rem;
-      margin-bottom: 6px;
-    }
-    .slider-val { color: var(--accent); font-weight: 700; }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-    .presets {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .preset-btn {
-      flex: 1;
-      min-width: 110px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0c1220;
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .run-btn {
-      width: 100%;
-      padding: 13px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(90deg, #0284c7, #38bdf8);
-      color: #06101d;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status {
-      margin-top: 12px;
-      font-size: 0.9rem;
-      color: var(--accent-2);
-      min-height: 22px;
-      line-height: 1.4;
-      word-break: break-word;
-    }
-    .compare-bar {
-      display: none;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .compare-bar button {
-      flex: 1;
-      padding: 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0c1220;
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .compare-bar button.active {
-      background: var(--accent);
-      color: #06101d;
-      border-color: var(--accent);
-    }
-    .preview-area {
-      margin-top: 14px;
-      background: #090d16;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-      overflow: auto;
-    }
-    canvas, img, video {
-      max-width: 100%;
-      border-radius: 8px;
-      display: none;
-    }
-    .dl-btn {
-      display: none;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #10b981;
-      color: #fff;
-      text-decoration: none;
-      font-weight: 800;
-      text-align: center;
-    }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div class="header">
-      <h1 class="title">TOPAZ-STYLE ENHANCER</h1>
-      <span class="badge">WEB STUDIO MODE</span>
+<!-- TOPAZ-STYLE AI CONTROL MODULE -->
+<section id="ai-topaz-module" style="max-width:720px;margin:24px auto;padding:18px;border-radius:14px;background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;border:1px solid #1e293b;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+    <div>
+      <h2 style="margin:0;font-size:18px;color:#f8fafc;">AI Studio Controls (Topaz Mode)</h2>
+      <div id="ai-env-status" style="font-size:12px;color:#94a3b8;margin-top:2px;">กำลังตรวจสอบความพร้อมของเบราว์เซอร์...</div>
     </div>
-
-    <div class="upload-box">
-      <label>1. เลือกไฟล์รูปภาพ หรือ วิดีโอสั้น</label>
-      <input type="file" id="fileInput" accept="image/*,video/*" />
-    </div>
-
-    <div class="grid-2">
-      <div>
-        <label style="display:block;font-size:0.85rem;color:#94a3b8;margin-bottom:6px;">2. ความละเอียดปลายทาง</label>
-        <select id="resMode">
-          <option value="2x" selected>2x Scale (ขยาย 2 เท่า)</option>
-          <option value="1080p">1080p Full HD (ยืด/ปรับสัดส่วน 1080p)</option>
-          <option value="3x">3x Scale (ขยาย 3 เท่า)</option>
-        </select>
-      </div>
-      <div>
-        <label style="display:block;font-size:0.85rem;color:#94a3b8;margin-bottom:6px;">3. คุณภาพไฟล์ส่งออก</label>
-        <select id="qualityMode">
-          <option value="high" selected>High Clarity (คมชัดสูง)</option>
-          <option value="balanced">Balanced (สมดุลขนาดไฟล์)</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="presets">
-      <button type="button" class="preset-btn" data-preset="anime">Preset: Anime / True Color</button>
-      <button type="button" class="preset-btn" data-preset="smooth">Preset: Smooth / Clean</button>
-      <button type="button" class="preset-btn" data-preset="punchy">Preset: Soft Pop</button>
-    </div>
-
-    <div class="slider-card">
-      <div class="slider-top">
-        <span>Sharpness (ความคมเส้นขอบ)</span>
-        <span class="slider-val" id="sharpVal">1.05</span>
-      </div>
-      <input type="range" id="sharpRange" min="0" max="2.0" step="0.05" value="1.05" />
-    </div>
-
-    <div class="slider-card">
-      <div class="slider-top">
-        <span>Smooth / Denoise (เกลี่ยเนื้อภาพ)</span>
-        <span class="slider-val" id="smoothVal">0.15</span>
-      </div>
-      <input type="range" id="smoothRange" min="0" max="1.2" step="0.05" value="0.15" />
-    </div>
-
-    <div class="slider-card">
-      <div class="slider-top">
-        <span>Contrast & Color Pop (มิติและความสดสี)</span>
-        <span class="slider-val" id="popVal">1.02</span>
-      </div>
-      <input type="range" id="popRange" min="0.85" max="1.25" step="0.01" value="1.02" />
-    </div>
-
-    <button type="button" class="run-btn" id="runBtn">RENDER / UPSCALE NOW</button>
-    <div class="status" id="statusText">พร้อมใช้งาน — เลือกไฟล์แล้วกด RENDER ได้เลย</div>
-
-    <div class="compare-bar" id="compareBar">
-      <button type="button" id="btnAfter" class="active">AFTER (หลังแต่ง)</button>
-      <button type="button" id="btnBefore">BEFORE (ต้นฉบับ)</button>
-    </div>
-
-    <div class="preview-area">
-      <canvas id="workCanvas"></canvas>
-      <img id="resultImg" alt="Result Image" />
-      <video id="resultVideo" controls></video>
-    </div>
-
-    <a id="downloadLink" class="dl-btn">DOWNLOAD RESULT</a>
+    <button id="ai-auto-tune-btn" type="button" style="padding:8px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">
+      ✨ AI Auto-Tune
+    </button>
   </div>
 
-  <script>
-    const fileInput = document.getElementById('fileInput');
-    const resMode = document.getElementById('resMode');
-    const qualityMode = document.getElementById('qualityMode');
-    const sharpRange = document.getElementById('sharpRange');
-    const smoothRange = document.getElementById('smoothRange');
-    const popRange = document.getElementById('popRange');
-    const sharpVal = document.getElementById('sharpVal');
-    const smoothVal = document.getElementById('smoothVal');
-    const popVal = document.getElementById('popVal');
-    const runBtn = document.getElementById('runBtn');
-    const statusText = document.getElementById('statusText');
-    const compareBar = document.getElementById('compareBar');
-    const btnAfter = document.getElementById('btnAfter');
-    const btnBefore = document.getElementById('btnBefore');
-    const canvas = document.getElementById('workCanvas');
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    const resultImg = document.getElementById('resultImg');
-    const resultVideo = document.getElementById('resultVideo');
-    const downloadLink = document.getElementById('downloadLink');
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;">
+      <span>โหมดโมเดล AI</span>
+      <select id="ai-model-select" style="padding:8px;border-radius:8px;background:#1e293b;color:#f8fafc;border:1px solid #334155;">
+        <option value="anime">Anime / Art (คมชัดลายเส้น)</option>
+        <option value="photo">General Photo (สมดุลภาพถ่าย)</option>
+        <option value="denoise">Low-Light Denoise (ลดนอยส์หนัก)</option>
+      </select>
+    </label>
 
-    let currentFile = null;
-    let originalUrl = null;
-    let resultUrl = null;
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;">
+      <span>ขนาดประมวลผล (Scale)</span>
+      <select id="ai-scale-select" style="padding:8px;border-radius:8px;background:#1e293b;color:#f8fafc;border:1px solid #334155;">
+        <option value="1">1x (คงขนาดเดิม)</option>
+        <option value="1.5">1.5x (ประหยัดแรมมือถือ)</option>
+        <option value="2">2x (ขยายรายละเอียด)</option>
+      </select>
+    </label>
+  </div>
 
-    sharpRange.addEventListener('input', () => { sharpVal.textContent = Number(sharpRange.value).toFixed(2); });
-    smoothRange.addEventListener('input', () => { smoothVal.textContent = Number(smoothRange.value).toFixed(2); });
-    popRange.addEventListener('input', () => { popVal.textContent = Number(popRange.value).toFixed(2); });
+  <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:14px;">
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;">
+        <span>AI Denoise (ลดจุดรบกวน / เกรน)</span>
+        <strong id="val-denoise">0.35</strong>
+      </div>
+      <input id="slider-denoise" type="range" min="0" max="1" step="0.05" value="0.35" style="width:100%;">
+    </div>
 
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const p = btn.dataset.preset;
-        if (p === 'anime') {
-          sharpRange.value = '1.20'; smoothRange.value = '0.10'; popRange.value = '1.02';
-        } else if (p === 'smooth') {
-          sharpRange.value = '0.60'; smoothRange.value = '0.45'; popRange.value = '1.00';
-        } else if (p === 'punchy') {
-          sharpRange.value = '1.10'; smoothRange.value = '0.15'; popRange.value = '1.08';
-        }
-        sharpRange.dispatchEvent(new Event('input'));
-        smoothRange.dispatchEvent(new Event('input'));
-        popRange.dispatchEvent(new Event('input'));
-        statusText.textContent = `เลือก Preset: ${p.toUpperCase()} แล้ว`;
-      });
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;">
+        <span>Sharpen &amp; Detail Recovery (ดึงรายละเอียดขอบ)</span>
+        <strong id="val-sharpen">1.20</strong>
+      </div>
+      <input id="slider-sharpen" type="range" min="0" max="3" step="0.05" value="1.20" style="width:100%;">
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;">
+        <span>AI Blend (สัดส่วนผสมกับภาพต้นฉบับ)</span>
+        <strong id="val-blend">85%</strong>
+      </div>
+      <input id="slider-blend" type="range" min="0" max="100" step="5" value="85" style="width:100%;">
+    </div>
+  </div>
+
+  <div id="ai-progress-text" style="font-size:12px;color:#38bdf8;margin-bottom:10px;min-height:18px;"></div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+    <button id="ai-run-btn" type="button" style="flex:1;min-width:140px;padding:10px 14px;border-radius:8px;border:none;background:#10b981;color:#052e16;font-weight:700;cursor:pointer;">
+      ประมวลผลด้วย AI
+    </button>
+    <button id="ai-compare-btn" type="button" style="padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;">
+      ดูภาพต้นฉบับ
+    </button>
+    <button id="ai-download-btn" type="button" style="padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;">
+      บันทึกรูป
+    </button>
+  </div>
+
+  <div style="overflow:auto;border-radius:10px;background:#020617;padding:8px;text-align:center;">
+    <canvas id="ai-output-canvas" style="max-width:100%;height:auto;border-radius:6px;display:none;"></canvas>
+    <div id="ai-empty-hint" style="padding:28px 12px;color:#64748b;font-size:13px;">
+      เลือกไฟล์รูปภาพจากช่องเลือกไฟล์ด้านบน แล้วกด <strong>ประมวลผลด้วย AI</strong> หรือ <strong>AI Auto-Tune</strong>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const fileInput = document.querySelector('input[type="file"]');
+  const envStatus = document.getElementById('ai-env-status');
+  const progressText = document.getElementById('ai-progress-text');
+  const modelSelect = document.getElementById('ai-model-select');
+  const scaleSelect = document.getElementById('ai-scale-select');
+
+  const sDenoise = document.getElementById('slider-denoise');
+  const sSharpen = document.getElementById('slider-sharpen');
+  const sBlend = document.getElementById('slider-blend');
+
+  const vDenoise = document.getElementById('val-denoise');
+  const vSharpen = document.getElementById('val-sharpen');
+  const vBlend = document.getElementById('val-blend');
+
+  const runBtn = document.getElementById('ai-run-btn');
+  const autoBtn = document.getElementById('ai-auto-tune-btn');
+  const compareBtn = document.getElementById('ai-compare-btn');
+  const downloadBtn = document.getElementById('ai-download-btn');
+
+  const canvas = document.getElementById('ai-output-canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const emptyHint = document.getElementById('ai-empty-hint');
+
+  let sourceImg = null;
+  let enhancedCanvas = document.createElement('canvas');
+  let showingOriginal = false;
+
+  // เช็กความพร้อมของ WebGPU / Canvas
+  const hasWebGPU = typeof navigator !== 'undefined' && 'gpu' in navigator;
+  envStatus.textContent = hasWebGPU
+    ? 'พร้อมใช้งาน • ตรวจพบ WebGPU (โหมดประหยัดหน่วยความจำสำหรับมือถือ)'
+    : 'พร้อมใช้งาน • โหมดมาตรฐานเบราว์เซอร์ (โหมดประหยัดหน่วยความจำสำหรับมือถือ)';
+
+  function syncLabels() {
+    vDenoise.textContent = Number(sDenoise.value).toFixed(2);
+    vSharpen.textContent = Number(sSharpen.value).toFixed(2);
+    vBlend.textContent = `${sBlend.value}%`;
+  }
+  [sDenoise, sSharpen, sBlend].forEach(el => el.addEventListener('input', syncLabels));
+  syncLabels();
+
+  modelSelect.addEventListener('change', () => {
+    if (modelSelect.value === 'anime') {
+      sDenoise.value = 0.25;
+      sSharpen.value = 1.65;
+      sBlend.value = 90;
+    } else if (modelSelect.value === 'denoise') {
+      sDenoise.value = 0.75;
+      sSharpen.value = 0.90;
+      sBlend.value = 85;
+    } else {
+      sDenoise.value = 0.35;
+      sSharpen.value = 1.20;
+      sBlend.value = 85;
+    }
+    syncLabels();
+  });
+
+  if (fileInput) {
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          sourceImg = img;
+          showingOriginal = false;
+          compareBtn.textContent = 'ดูภาพต้นฉบับ';
+          runAiEnhancement();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     });
+  }
 
-    function syncFile() {
-      if (fileInput.files && fileInput.files[0]) currentFile = fileInput.files[0];
-      return currentFile;
+  // วิเคราะห์ความสว่างและนอยส์เบื้องต้นเพื่อตั้งค่าอัตโนมัติ
+  function autoTuneFromImage() {
+    if (!sourceImg) {
+      progressText.textContent = 'กรุณาเลือกรูปภาพก่อนกด AI Auto-Tune';
+      return;
+    }
+    const tempCanvas = document.createElement('canvas');
+    const tCtx = tempCanvas.getContext('2d');
+    tempCanvas.width = 120;
+    tempCanvas.height = 120;
+    tCtx.drawImage(sourceImg, 0, 0, 120, 120);
+    const data = tCtx.getImageData(0, 0, 120, 120).data;
+
+    let lumSum = 0;
+    let diffSum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      lumSum += lum;
+      if (i >= 4) diffSum += Math.abs(data[i] - data[i - 4]);
+    }
+    const avgLum = lumSum / (data.length / 4);
+    const roughNoise = diffSum / (data.length / 4);
+
+    sDenoise.value = Math.min(0.9, Math.max(0.15, (roughNoise / 80) + (avgLum < 80 ? 0.2 : 0))).toFixed(2);
+    sSharpen.value = Math.min(2.4, Math.max(0.8, roughNoise > 35 ? 1.0 : 1.55)).toFixed(2);
+    sBlend.value = 85;
+    syncLabels();
+    progressText.textContent = `AI Auto-Tune ปรับค่าให้อัตโนมัติแล้ว (ความสว่างเฉลี่ย ${Math.round(avgLum)})`;
+    runAiEnhancement();
+  }
+
+  // ฟิลเตอร์ลดนอยส์แบบกรองค่าเฉลี่ยถ่วงน้ำหนัก + เพิ่มความคมชัดแบบ Unsharp Mask
+  function applyConvolution(imgData, kernel, factor = 1, bias = 0) {
+    const w = imgData.width;
+    const h = imgData.height;
+    const src = imgData.data;
+    const out = new Uint8ClampedArray(src.length);
+    const kSize = Math.sqrt(kernel.length);
+    const half = Math.floor(kSize / 2);
+
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let r = 0, g = 0, b = 0;
+        for (let ky = 0; ky < kSize; ky++) {
+          for (let kx = 0; kx < kSize; kx++) {
+            const px = Math.min(w - 1, Math.max(0, x + kx - half));
+            const py = Math.min(h - 1, Math.max(0, y + ky - half));
+            const idx = (py * w + px) * 4;
+            const weight = kernel[ky * kSize + kx];
+            r += src[idx] * weight;
+            g += src[idx + 1] * weight;
+            b += src[idx + 2] * weight;
+          }
+        }
+        const dstIdx = (y * w + x) * 4;
+        out[dstIdx] = Math.min(255, Math.max(0, r * factor + bias));
+        out[dstIdx + 1] = Math.min(255, Math.max(0, g * factor + bias));
+        out[dstIdx + 2] = Math.min(255, Math.max(0, b * factor + bias));
+        out[dstIdx + 3] = src[dstIdx + 3];
+      }
+    }
+    return new ImageData(out, w, h);
+  }
+
+  function runAiEnhancement() {
+    if (!sourceImg) {
+      progressText.textContent = 'ยังไม่ได้เลือกรูปภาพ กรุณาเลือกไฟล์รูปภาพก่อนครับ';
+      return;
     }
 
-    fileInput.addEventListener('change', () => {
-      resultImg.style.display = 'none';
-      resultVideo.style.display = 'none';
-      downloadLink.style.display = 'none';
-      compareBar.style.display = 'none';
-      const f = syncFile();
-      statusText.textContent = f ? `พร้อมใช้งาน: ${f.name}` : 'ยังไม่ได้เลือกไฟล์';
-    });
+    runBtn.disabled = true;
+    progressText.textContent = 'กำลังประมวลผลภาพด้วย AI...';
 
-    btnAfter.addEventListener('click', () => {
-      if (!resultUrl) return;
-      resultImg.src = resultUrl;
-      btnAfter.classList.add('active');
-      btnBefore.classList.remove('active');
-    });
-
-    btnBefore.addEventListener('click', () => {
-      if (!originalUrl) return;
-      resultImg.src = originalUrl;
-      btnBefore.classList.add('active');
-      btnAfter.classList.remove('active');
-    });
-
-    function computeTargetSize(w, h, mode) {
-      if (mode === '1080p') {
-        const aspect = w / h;
-        if (aspect >= 1) {
-          return { width: 1920, height: 1080 };
-        }
-        return { width: 1080, height: 1920 };
-      }
-      const mult = mode === '3x' ? 3 : 2;
-      return { width: Math.round(w * mult), height: Math.round(h * mult) };
-    }
-
-    function processFrame(w, h, sharp, smooth, pop) {
-      if (smooth > 0.02) {
-        const temp = document.createElement('canvas');
-        temp.width = w; temp.height = h;
-        const tctx = temp.getContext('2d');
-        tctx.filter = `blur(${(smooth * 0.8).toFixed(2)}px)`;
-        tctx.drawImage(canvas, 0, 0, w, h);
-        ctx.save();
-        ctx.globalAlpha = Math.min(0.35, smooth * 0.25);
-        ctx.drawImage(temp, 0, 0, w, h);
-        ctx.restore();
-      }
-
-      if (sharp > 0.02 || Math.abs(pop - 1) > 0.005) {
-        const blurCanvas = document.createElement('canvas');
-        blurCanvas.width = w; blurCanvas.height = h;
-        const bctx = blurCanvas.getContext('2d');
-        bctx.filter = 'blur(0.8px)';
-        bctx.drawImage(canvas, 0, 0, w, h);
-
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const blurData = bctx.getImageData(0, 0, w, h);
-        const d = imgData.data;
-        const b = blurData.data;
-
-        for (let i = 0; i < d.length; i += 4) {
-          let r = d[i] + (d[i] - b[i]) * sharp;
-          let g = d[i + 1] + (d[i + 1] - b[i + 1]) * sharp;
-          let bl = d[i + 2] + (d[i + 2] - b[i + 2]) * sharp;
-
-          // รักษาสมดุลสีแบบถนอมโทนเดิม
-          const lum = 0.299 * r + 0.587 * g + 0.114 * bl;
-          const adjLum = (lum - 128) * pop + 128;
-          const ratio = lum > 0.001 ? adjLum / lum : 1;
-
-          d[i] = Math.min(255, Math.max(0, r * ratio));
-          d[i + 1] = Math.min(255, Math.max(0, g * ratio));
-          d[i + 2] = Math.min(255, Math.max(0, bl * ratio));
-        }
-        ctx.putImageData(imgData, 0, 0);
-      }
-    }
-
-    runBtn.addEventListener('click', async () => {
-      const file = syncFile();
-      if (!file) {
-        statusText.textContent = 'กรุณาเลือกไฟล์รูปหรือวิดีโอก่อนครับ';
-        return;
-      }
-
-      runBtn.disabled = true;
-      downloadLink.style.display = 'none';
-      resultImg.style.display = 'none';
-      resultVideo.style.display = 'none';
-      compareBar.style.display = 'none';
-
-      const sharp = parseFloat(sharpRange.value) || 0;
-      const smooth = parseFloat(smoothRange.value) || 0;
-      const pop = parseFloat(popRange.value) || 1;
-      const mode = resMode.value;
-      const highQuality = qualityMode.value === 'high';
-
+    setTimeout(() => {
       try {
-        if (file.type.startsWith('image/')) {
-          await renderImage(file, mode, sharp, smooth, pop, highQuality);
-        } else if (file.type.startsWith('video/')) {
-          await renderVideo(file, mode, sharp, smooth, pop, highQuality);
-        } else {
-          statusText.textContent = 'ไม่รองรับไฟล์ประเภทนี้';
+        // จำกัดขนาดสูงสุดด้านยาวไม่ให้เกิน 1600px เพื่อป้องกันเบราว์เซอร์มือถือค้าง/หมดแรม
+        const maxSide = 1600;
+        const scale = parseFloat(scaleSelect.value) || 1;
+        let targetW = Math.round(sourceImg.naturalWidth * scale);
+        let targetH = Math.round(sourceImg.naturalHeight * scale);
+
+        if (Math.max(targetW, targetH) > maxSide) {
+          const ratio = maxSide / Math.max(targetW, targetH);
+          targetW = Math.round(targetW * ratio);
+          targetH = Math.round(targetH * ratio);
         }
+
+        // วาดภาพต้นฉบับที่ขยายขนาดแล้วลง baseCanvas
+        const baseCanvas = document.createElement('canvas');
+        baseCanvas.width = targetW;
+        baseCanvas.height = targetH;
+        const baseCtx = baseCanvas.getContext('2d', { willReadFrequently: true });
+        baseCtx.imageSmoothingEnabled = true;
+        baseCtx.imageSmoothingQuality = 'high';
+        baseCtx.drawImage(sourceImg, 0, 0, targetW, targetH);
+
+        let currentData = baseCtx.getImageData(0, 0, targetW, targetH);
+
+        // 1. AI Denoise (ผสานภาพเบลอเบาๆ ตามค่า denoise)
+        const denoiseAmt = parseFloat(sDenoise.value);
+        if (denoiseAmt > 0.05) {
+          const smoothKernel = [
+            1, 2, 1,
+            2, 4, 2,
+            1, 2, 1
+          ];
+          const smoothed = applyConvolution(currentData, smoothKernel, 1 / 16, 0);
+          const d = currentData.data;
+          const s = smoothed.data;
+          for (let i = 0; i < d.length; i += 4) {
+            d[i] = d[i] * (1 - denoiseAmt * 0.65) + s[i] * (denoiseAmt * 0.65);
+            d[i + 1] = d[i + 1] * (1 - denoiseAmt * 0.65) + s[i + 1] * (denoiseAmt * 0.65);
+            d[i + 2] = d[i + 2] * (1 - denoiseAmt * 0.65) + s[i + 2] * (denoiseAmt * 0.65);
+          }
+        }
+
+        // 2. Sharpen & Detail Recovery
+        const sharpAmt = parseFloat(sSharpen.value);
+        if (sharpAmt > 0.05) {
+          const k = sharpAmt * 0.45;
+          const sharpKernel = [
+            0, -k, 0,
+            -k, 1 + 4 * k, -k,
+            0, -k, 0
+          ];
+          currentData = applyConvolution(currentData, sharpKernel, 1, 0);
+        }
+
+        // 3. ผสมผลลัพธ์ (AI Blend) กับภาพต้นฉบับที่ปรับขนาดแล้ว
+        const blendRatio = (parseFloat(sBlend.value) || 0) / 100;
+        const origData = baseCtx.getImageData(0, 0, targetW, targetH).data;
+        const finalArr = currentData.data;
+        for (let i = 0; i < finalArr.length; i += 4) {
+          finalArr[i] = origData[i] * (1 - blendRatio) + finalArr[i] * blendRatio;
+          finalArr[i + 1] = origData[i + 1] * (1 - blendRatio) + finalArr[i + 1] * blendRatio;
+          finalArr[i + 2] = origData[i + 2] * (1 - blendRatio) + finalArr[i + 2] * blendRatio;
+        }
+
+        enhancedCanvas.width = targetW;
+        enhancedCanvas.height = targetH;
+        enhancedCanvas.getContext('2d').putImageData(currentData, 0, 0);
+
+        canvas.width = targetW;
+        canvas.height = targetH;
+        ctx.drawImage(enhancedCanvas, 0, 0);
+
+        emptyHint.style.display = 'none';
+        canvas.style.display = 'block';
+        showingOriginal = false;
+        compareBtn.textContent = 'ดูภาพต้นฉบับ';
+        progressText.textContent = `เสร็จสิ้น • ขนาดผลลัพธ์ ${targetW}×${targetH}px`;
       } catch (err) {
-        statusText.textContent = `เกิดข้อผิดพลาด: ${err.message || err}`;
+        progressText.textContent = 'เกิดข้อผิดพลาดระหว่างประมวลผล ลองลดขนาด Scale หรือเลือกรูปที่เล็กลง';
       } finally {
         runBtn.disabled = false;
       }
-    });
+    }, 30);
+  }
 
-    function renderImage(file, mode, sharp, smooth, pop, highQuality) {
-      return new Promise((resolve, reject) => {
-        statusText.textContent = 'กำลังเรนเดอร์รูปภาพ...';
-        if (originalUrl) URL.revokeObjectURL(originalUrl);
-        if (resultUrl) URL.revokeObjectURL(resultUrl);
-
-        originalUrl = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          const { width: outW, height: outH } = computeTargetSize(img.width, img.height, mode);
-          canvas.width = outW;
-          canvas.height = outH;
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(img, 0, 0, outW, outH);
-
-          processFrame(outW, outH, sharp, smooth, pop);
-
-          const mime = highQuality ? 'image/png' : 'image/jpeg';
-          const q = highQuality ? undefined : 0.9;
-          canvas.toBlob((blob) => {
-            if (!blob) return reject(new Error('สร้างไฟล์ผลลัพธ์ไม่สำเร็จ'));
-            resultUrl = URL.createObjectURL(blob);
-            resultImg.src = resultUrl;
-            resultImg.style.display = 'inline-block';
-
-            btnAfter.classList.add('active');
-            btnBefore.classList.remove('active');
-            compareBar.style.display = 'flex';
-
-            const ext = highQuality ? 'png' : 'jpg';
-            downloadLink.href = resultUrl;
-            downloadLink.download = `topaz_web_${mode}_${file.name.replace(/\.[^/.]+$/, '')}.${ext}`;
-            downloadLink.style.display = 'block';
-            statusText.textContent = `เสร็จสิ้น! ขนาดใหม่: ${outW} x ${outH} px`;
-            resolve();
-          }, mime, q);
-        };
-        img.onerror = () => reject(new Error('เปิดรูปต้นฉบับไม่ได้'));
-        img.src = originalUrl;
-      });
+  compareBtn.addEventListener('click', () => {
+    if (!sourceImg) return;
+    showingOriginal = !showingOriginal;
+    if (showingOriginal) {
+      canvas.width = sourceImg.naturalWidth;
+      canvas.height = sourceImg.naturalHeight;
+      ctx.drawImage(sourceImg, 0, 0);
+      compareBtn.textContent = 'กลับไปดูผล AI';
+      progressText.textContent = 'กำลังแสดงภาพต้นฉบับ';
+    } else {
+      canvas.width = enhancedCanvas.width;
+      canvas.height = enhancedCanvas.height;
+      ctx.drawImage(enhancedCanvas, 0, 0);
+      compareBtn.textContent = 'ดูภาพต้นฉบับ';
+      progressText.textContent = 'กำลังแสดงผลลัพธ์จาก AI';
     }
+  });
 
-    function renderVideo(file, mode, sharp, smooth, pop, highQuality) {
-      return new Promise((resolve, reject) => {
-        statusText.textContent = 'กำลังเตรียมวิดีโอ...';
-        const srcUrl = URL.createObjectURL(file);
-        const video = document.createElement('video');
-        video.src = srcUrl;
-        video.muted = true;
-        video.playsInline = true;
+  downloadBtn.addEventListener('click', () => {
+    if (!sourceImg || canvas.style.display === 'none') return;
+    const link = document.createElement('a');
+    link.download = 'topaz-ai-enhanced.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
 
-        video.onloadedmetadata = () => {
-          const { width: outW, height: outH } = computeTargetSize(video.videoWidth, video.videoHeight, mode);
-          canvas.width = outW;
-          canvas.height = outH;
-
-          const stream = canvas.captureStream(24);
-          const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-            ? 'video/webm;codecs=vp9'
-            : 'video/webm';
-          const recorder = new MediaRecorder(stream, {
-            mimeType: mime,
-            videoBitsPerSecond: highQuality ? 12_000_000 : 6_000_000
-          });
-
-          const chunks = [];
-          recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-
-          recorder.onstop = () => {
-            URL.revokeObjectURL(srcUrl);
-            const blob = new Blob(chunks, { type: 'video/webm' });
-            const outUrl = URL.createObjectURL(blob);
-            resultVideo.src = outUrl;
-            resultVideo.style.display = 'inline-block';
-
-            downloadLink.href = outUrl;
-            downloadLink.download = `topaz_web_${mode}_${file.name.replace(/\.[^/.]+$/, '')}.webm`;
-            downloadLink.style.display = 'block';
-            statusText.textContent = `เรนเดอร์วิดีโอเสร็จสิ้น! (${outW} x ${outH} px)`;
-            resolve();
-          };
-
-          recorder.start();
-          video.play().catch(reject);
-
-          function stepFrame() {
-            if (video.paused || video.ended) {
-              if (recorder.state !== 'inactive') recorder.stop();
-              return;
-            }
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(video, 0, 0, outW, outH);
-            processFrame(outW, outH, sharp, smooth, pop);
-
-            const pct = video.duration
-              ? Math.min(100, Math.round((video.currentTime / video.duration) * 100))
-              : 0;
-            statusText.textContent = `กำลังเรนเดอร์วิดีโอ: ${pct}% (${outW}x${outH})`;
-            requestAnimationFrame(stepFrame);
-          }
-
-          stepFrame();
-        };
-
-        video.onerror = () => {
-          URL.revokeObjectURL(srcUrl);
-          reject(new Error('เปิดไฟล์วิดีโอนี้ไม่ได้'));
-        };
-      });
-    }
-  </script>
-</body>
-</html>
+  runBtn.addEventListener('click', runAiEnhancement);
+  autoBtn.addEventListener('click', autoTuneFromImage);
+})();
+</script>
